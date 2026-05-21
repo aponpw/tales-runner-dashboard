@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tales Runner Pro League — Tournament Dashboard</title>
+<style>
+/* ═══════════════════════════════════════════════
+   CSS VARIABLES — Dark Gaming Theme
+═══════════════════════════════════════════════ */
+:root {
+  --bg:         #0d0f1a;
+  --bg2:        #131625;
+  --bg3:        #1a1e33;
+  --card:       #1e2236;
+  --border:     #2a3050;
+  --border2:    #3a4570;
+  --primary:    #5865f2;
+  --primary2:   #7289da;
+  --accent:     #ff6b6b;
+  --gold:       #ffd700;
+  --silver:     #c0c0c0;
+  --bronze:     #cd7f32;
+  --green:      #43b581;
+  --red:        #f04747;
+  --yellow:     #faa61a;
+  --text:       #e3e5ff;
+  --text2:      #99aab5;
+  --text3:      #677aac;
+  --phase1:     #7289da;
+  --phase2:     #f0a500;
+  --phase3:     #ff4444;
+  --radius:     10px;
+  --shadow:     0 4px 20px rgba(0,0,0,0.5);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Segoe UI', 'Noto Sans Thai', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ═══════════════════════════════════════════════
+   HEADER
+═══════════════════════════════════════════════ */
+header {
+  background: linear-gradient(135deg, #0d0f1a 0%, #1a1040 50%, #0d0f1a 100%);
+  border-bottom: 2px solid var(--primary);
+  padding: 18px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: var(--shadow);
+}
+header .logo { display: flex; align-items: center; gap: 14px; }
+header .logo-icon { font-size: 36px; filter: drop-shadow(0 0 8px gold); }
+header h1 {
+  font-size: 1.4rem; font-weight: 800;
+  background: linear-gradient(90deg, #fff 0%, var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  line-height: 1.2;
+}
+header .subtitle { font-size: 0.75rem; color: var(--text3); font-weight: 400; -webkit-text-fill-color: var(--text3); }
+.refresh-status {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 20px; padding: 8px 14px; font-size: 0.8rem; color: var(--text2);
+}
+.refresh-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--green); animation: pulse 2s infinite;
+}
+@keyframes pulse { 0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.8)} }
+.refresh-dot.error  { background: var(--red); animation: none; }
+.refresh-dot.loading{ background: var(--yellow); }
+
+/* ═══════════════════════════════════════════════
+   NAV TABS
+═══════════════════════════════════════════════ */
+.nav-tabs {
+  display: flex; background: var(--bg2);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto; scrollbar-width: none;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+.nav-tab {
+  padding: 14px 20px; font-size: 0.85rem; font-weight: 600;
+  color: var(--text3); cursor: pointer;
+  border-bottom: 3px solid transparent; white-space: nowrap;
+  transition: all .2s; user-select: none;
+}
+.nav-tab:hover { color: var(--text); background: var(--bg3); }
+.nav-tab.active { color: #fff; border-bottom-color: var(--primary); background: var(--bg3); }
+.tab-badge {
+  display: inline-block; background: var(--primary); color: #fff;
+  font-size: .65rem; padding: 1px 6px; border-radius: 10px; margin-left: 6px;
+}
+.tab-p1 .tab-badge { background: var(--phase1); }
+.tab-p2 .tab-badge { background: var(--phase2); }
+.tab-p3 .tab-badge { background: var(--phase3); }
+
+/* ═══════════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════════ */
+main { padding: 24px; max-width: 1400px; margin: 0 auto; }
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* CARDS */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px; margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border);
+}
+.card-title { font-size: 1rem; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; }
+@media(max-width:900px){.grid-2,.grid-3{grid-template-columns:1fr}}
+
+/* STAT BOXES */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap: 14px; margin-bottom: 24px; }
+.stat-box {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 16px 18px; text-align: center;
+}
+.stat-box .stat-val { font-size: 2rem; font-weight: 900; color: var(--primary2); line-height: 1; }
+.stat-box .stat-lbl { font-size: .75rem; color: var(--text3); margin-top: 4px; }
+
+/* TABLES */
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+th {
+  background: var(--bg3); color: var(--text3);
+  font-size: .72rem; font-weight: 700; text-transform: uppercase;
+  letter-spacing: .05em; padding: 10px 12px; text-align: left;
+  border-bottom: 1px solid var(--border2); white-space: nowrap;
+}
+td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tr:hover td { background: rgba(88,101,242,.05); }
+
+.rank-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 26px; height: 26px; border-radius: 50%; font-weight: 800; font-size: .8rem;
+}
+.rank-1  { background: var(--gold); color: #000; }
+.rank-2  { background: var(--silver); color: #000; }
+.rank-3  { background: var(--bronze); color: #fff; }
+.rank-n  { background: var(--bg3); color: var(--text3); }
+.team-name { font-weight: 700; }
+.score-val { font-weight: 800; color: var(--primary2); }
+.win-badge  { display:inline-block; background:rgba(67,181,129,.15); color:var(--green); padding:2px 8px; border-radius:4px; font-size:.75rem; font-weight:700; }
+.loss-badge { display:inline-block; background:rgba(240,71,71,.15); color:var(--red);   padding:2px 8px; border-radius:4px; font-size:.75rem; font-weight:700; }
+.tag { display:inline-block; padding:2px 8px; border-radius:4px; font-size:.72rem; font-weight:700; }
+.tag-ub   { background:rgba(88,101,242,.2); color:var(--primary2); }
+.tag-lb   { background:rgba(240,71,71,.2); color:var(--accent); }
+.tag-elim { background:rgba(100,100,100,.2); color:var(--text3); text-decoration:line-through; }
+
+/* GROUP GRID */
+.group-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: 16px; }
+.group-card { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.group-card-header {
+  background: var(--primary); padding: 8px 14px; font-weight: 800;
+  font-size: .85rem; display: flex; justify-content: space-between; align-items: center;
+}
+.group-row {
+  display: flex; align-items: center; padding: 8px 14px;
+  border-bottom: 1px solid var(--border); gap: 10px;
+}
+.group-row:last-child { border-bottom: none; }
+.group-row.advance  { border-left: 3px solid var(--green); }
+.group-row.eliminate{ border-left: 3px solid var(--red); opacity: .6; }
+.gsl-badge { font-size: .65rem; padding: 2px 6px; border-radius: 4px; font-weight: 700; }
+.badge-pass { background: rgba(67,181,129,.3); color: var(--green); }
+.badge-out  { background: rgba(100,100,100,.3); color: var(--text3); }
+
+/* MVP PODIUM */
+.mvp-podium {
+  display: flex; justify-content: center; align-items: flex-end;
+  gap: 12px; margin-bottom: 24px; padding: 20px;
+}
+.podium-item { text-align: center; flex: 1; max-width: 160px; }
+.podium-icon { font-size: 2rem; margin-bottom: 6px; }
+.podium-name { font-weight: 800; font-size: .9rem; margin-bottom: 4px; }
+.podium-team { font-size: .72rem; color: var(--text3); margin-bottom: 8px; }
+.podium-pts  { font-size: 1.4rem; font-weight: 900; }
+.podium-block { border-radius: 8px 8px 0 0; margin-top: 8px; }
+.podium-1 .podium-block { background:rgba(255,215,0,.15);   border:2px solid var(--gold);   height:80px; }
+.podium-2 .podium-block { background:rgba(192,192,192,.1);  border:2px solid var(--silver); height:56px; }
+.podium-3 .podium-block { background:rgba(205,127,50,.1);   border:2px solid var(--bronze); height:40px; }
+.podium-1 .podium-pts { color:var(--gold); }
+.podium-2 .podium-pts { color:var(--silver); }
+.podium-3 .podium-pts { color:var(--bronze); }
+
+/* SCORE ENTRY */
+.map-tabs { display: flex; gap: 6px; margin-bottom: 18px; flex-wrap: wrap; }
+.map-tab-btn {
+  padding: 6px 14px; background: var(--bg3); border: 1px solid var(--border);
+  border-radius: 6px; color: var(--text3); cursor: pointer; font-size: .82rem;
+  font-weight: 600; transition: all .2s;
+}
+.map-tab-btn:hover   { border-color: var(--primary); color: var(--text); }
+.map-tab-btn.active  { background: var(--primary); border-color: var(--primary); color: #fff; }
+.map-tab-btn.done    { border-color: var(--green); color: var(--green); }
+
+.team-panels { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:700px){.team-panels{grid-template-columns:1fr}}
+.team-panel { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.team-panel-header { padding: 10px 14px; font-weight: 700; font-size: .88rem; display: flex; align-items: center; gap: 8px; }
+.team-a-header { background: rgba(88,101,242,.2); border-bottom: 2px solid var(--primary); }
+.team-b-header { background: rgba(255,107,107,.2); border-bottom: 2px solid var(--accent); }
+.team-total { margin-left: auto; font-size: 1.2rem; font-weight: 900; }
+
+.player-row {
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 10px; padding: 8px 14px;
+  border-bottom: 1px solid var(--border);
+}
+.player-row:last-child { border-bottom: none; }
+.player-row label { font-size: .82rem; color: var(--text2); }
+.player-row.sub-row label { color: var(--text3); font-style: italic; }
+
+select, input[type=text], input[type=number] {
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: 6px; color: var(--text); padding: 6px 10px;
+  font-size: .82rem; outline: none; transition: border .2s;
+}
+select:focus, input:focus { border-color: var(--primary); }
+select.rank-select { width: 88px; }
+
+.btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 10px 18px; border-radius: 8px; font-size: .85rem; font-weight: 700;
+  cursor: pointer; border: none; transition: all .2s;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { background: #4752c4; }
+.btn-green   { background: var(--green); color: #000; }
+.btn-green:hover { background: #3ca072; }
+.btn-red     { background: var(--red); color: #fff; }
+.btn-ghost   { background: var(--bg3); color: var(--text2); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--primary); color: var(--text); }
+.btn-sm      { padding: 6px 12px; font-size: .78rem; }
+
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 14px; }
+@media(max-width:600px){.form-row{grid-template-columns:1fr}}
+.form-group label { display:block; font-size:.78rem; color:var(--text3); margin-bottom:5px; font-weight:600; }
+
+/* SETTINGS */
+.setting-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border); gap: 20px; }
+.setting-row:last-child { border-bottom: none; }
+.setting-row label { font-size: .88rem; color: var(--text2); }
+.setting-desc { font-size: .75rem; color: var(--text3); margin-top: 2px; }
+
+/* BRACKET */
+.bracket-wrap { overflow-x: auto; padding-bottom: 10px; }
+.bracket { display: flex; gap: 0; min-width: 600px; }
+.bracket-col { flex: 1; padding: 0 10px; }
+.bracket-col-title { text-align:center; font-size:.75rem; font-weight:700; color:var(--text3); text-transform:uppercase; letter-spacing:.05em; margin-bottom:16px; padding-bottom:8px; border-bottom:1px solid var(--border); }
+.bracket-match { background:var(--bg3); border:1px solid var(--border); border-radius:8px; margin-bottom:16px; overflow:hidden; }
+.bracket-match.ub-match { border-left:3px solid var(--primary); }
+.bracket-match.lb-match { border-left:3px solid var(--accent); }
+.bracket-match.gf-match { border-left:3px solid var(--gold); }
+.bracket-team { display:flex; align-items:center; justify-content:space-between; padding:8px 12px; gap:8px; }
+.bracket-team:first-child { border-bottom:1px solid var(--border); }
+.bracket-team.winner { background:rgba(67,181,129,.08); }
+.bracket-team.loser  { opacity:.5; }
+.bracket-team-name   { font-size:.82rem; font-weight:700; }
+.bracket-score       { font-size:.9rem; font-weight:900; color:var(--primary2); }
+
+/* HISTORY FILTER */
+.history-filter { display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap; align-items:center; }
+.history-filter input[type=text] { flex:1; min-width:200px; }
+.match-phase-tag { font-size:.7rem; padding:2px 8px; border-radius:4px; font-weight:700; }
+.mpt-1 { background:rgba(114,137,218,.2); color:var(--phase1); }
+.mpt-2 { background:rgba(240,165,0,.2); color:var(--phase2); }
+.mpt-3 { background:rgba(255,68,68,.2); color:var(--phase3); }
+
+/* ALERTS */
+.alert { padding:12px 16px; border-radius:8px; font-size:.85rem; margin-bottom:14px; }
+.alert-info    { background:rgba(88,101,242,.12); border:1px solid rgba(88,101,242,.3); }
+.alert-success { background:rgba(67,181,129,.12); border:1px solid rgba(67,181,129,.3); }
+.alert-warn    { background:rgba(250,166,26,.12);  border:1px solid rgba(250,166,26,.3); }
+.alert-error   { background:rgba(240,71,71,.12);   border:1px solid rgba(240,71,71,.3); }
+
+/* TOAST */
+#toast-area { position:fixed; bottom:24px; right:24px; z-index:9999; display:flex; flex-direction:column; gap:8px; }
+.toast { padding:12px 18px; border-radius:8px; font-size:.85rem; font-weight:600; box-shadow:var(--shadow); animation:slideIn .3s ease; max-width:320px; }
+.toast-success { background:#1e3b2a; border:1px solid var(--green); color:var(--green); }
+.toast-error   { background:#3b1e1e; border:1px solid var(--red);   color:var(--red); }
+.toast-info    { background:#1e2550; border:1px solid var(--primary); color:var(--primary2); }
+@keyframes slideIn { from{transform:translateX(100px);opacity:0} to{transform:translateX(0);opacity:1} }
+
+.empty-state { text-align:center; padding:40px; color:var(--text3); font-size:.9rem; }
+.empty-icon  { font-size:2.5rem; margin-bottom:10px; }
+</style>
+</head>
+<body>
+
+<!-- ═══ HEADER ═══ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🏆</div>
+    <div>
+      <h1>Tales Runner Pro League</h1>
+      <div class="subtitle">Tournament Dashboard v2.0 — Admin Panel</div>
+    </div>
+  </div>
+  <div class="refresh-status">
+    <div class="refresh-dot" id="refresh-dot"></div>
+    <span id="refresh-text">กำลังโหลด...</span>
+    <button class="btn btn-ghost btn-sm" onclick="forceRefresh()">🔄</button>
+  </div>
+</header>
+
+<!-- ═══ NAV TABS ═══ -->
+<div class="nav-tabs">
+  <div class="nav-tab active"  data-tab="overview">📊 ภาพรวม</div>
+  <div class="nav-tab tab-p1"  data-tab="phase1">🔵 Phase 1 <span class="tab-badge">P1</span></div>
+  <div class="nav-tab tab-p2"  data-tab="phase2">🟡 Phase 2 <span class="tab-badge">P2</span></div>
+  <div class="nav-tab tab-p3"  data-tab="phase3">🔴 Phase 3 <span class="tab-badge">P3</span></div>
+  <div class="nav-tab"         data-tab="mvp">⭐ MVP</div>
+  <div class="nav-tab"         data-tab="entry">✏️ บันทึกคะแนน</div>
+  <div class="nav-tab"         data-tab="history">📜 ประวัติ</div>
+  <div class="nav-tab"         data-tab="settings">⚙️ ตั้งค่า</div>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<main>
+
+<!-- ─── OVERVIEW ─── -->
+<div id="tab-overview" class="tab-content active">
+  <div class="stat-grid">
+    <div class="stat-box"><div class="stat-val" id="stat-teams">—</div><div class="stat-lbl">ทีมทั้งหมด</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-maps">—</div><div class="stat-lbl">Maps บันทึกแล้ว</div></div>
+    <div class="stat-box"><div class="stat-val">P<span id="stat-phase-num">1</span></div><div class="stat-lbl">Phase ปัจจุบัน</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-top-team">—</div><div class="stat-lbl">ทีมอันดับ 1</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-mvp-name">—</div><div class="stat-lbl">MVP นำคะแนน</div></div>
+    <div class="stat-box"><div class="stat-val" id="stat-refresh">—</div><div class="stat-lbl">อัปเดตล่าสุด</div></div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🏅 Leaderboard ปัจจุบัน</div>
+        <span id="overview-lb-phase" class="tag tag-ub">P1</span>
+      </div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>ทีม</th><th>คะแนนรวม</th><th>Maps</th></tr></thead>
+          <tbody id="overview-lb-body"><tr><td colspan="4" class="empty-state">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div class="card-title">⭐ Top 5 MVP</div></div>
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>ผู้เล่น</th><th>ทีม</th><th>คะแนน</th><th>Maps</th></tr></thead>
+          <tbody id="overview-mvp-body"><tr><td colspan="5" class="empty-state">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert alert-info">
+    ℹ️ Dashboard ดึงข้อมูลจาก Google Sheets ทุก <strong>30 วินาที</strong> — ต้องตั้งค่า Spreadsheet ID และ Publish Sheet เป็น Public ในหน้า <strong>⚙️ ตั้งค่า</strong>
+  </div>
+</div>
+
+<!-- ─── PHASE 1 ─── -->
+<div id="tab-phase1" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🔵 Phase 1 — GSL Qualifier</div>
+      <div style="font-size:.78rem;color:var(--text3)">64 ทีม → 16 Groups (A–P) → GSL → Top 32 → Single Elim → Top 4</div>
+    </div>
+    <div class="alert alert-info" style="margin-bottom:16px">
+      🗂️ <strong>GSL Format:</strong> แต่ละ Group แข่ง 5 แมตช์ | แต่ละแมตช์ 6 Maps | ชนะ 2 รอบเข้ารอบ | แพ้ 2 รอบตกรอบ
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn btn-ghost btn-sm" onclick="setP1View('groups')">📦 Groups</button>
+      <button class="btn btn-ghost btn-sm" onclick="setP1View('standings')">📊 Standings</button>
+    </div>
+    <div id="p1-groups-view">
+      <div class="group-grid" id="p1-group-grid">
+        <div class="empty-state"><div class="empty-icon">📦</div><div>โหลดข้อมูลจาก Sheets...</div></div>
+      </div>
+    </div>
+    <div id="p1-standings-view" style="display:none">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>#</th><th>ทีม</th><th>Group</th><th>M1</th><th>M2</th><th>M3</th><th>M4</th><th>M5</th><th>M6</th><th>รวม</th><th>Maps</th><th>สถานะ</th></tr></thead>
+          <tbody id="p1-standings-body"><tr><td colspan="12" class="empty-state">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PHASE 2 ─── -->
+<div id="tab-phase2" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🟡 Phase 2 — Pro League</div>
+      <div style="font-size:.78rem;color:var(--text3)">8 ทีม | Double Round Robin | 6 Maps/แมตช์ | ชนะ = +3 คะแนน League</div>
+    </div>
+    <div class="alert alert-warn" style="margin-bottom:16px">
+      ⚽ <strong>League Points:</strong> ชนะแมตช์ = +3 | แพ้ = 0 | Map Points สะสมแยก
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="btn btn-ghost btn-sm" onclick="setP2View('league')">🏆 League Table</button>
+      <button class="btn btn-ghost btn-sm" onclick="setP2View('results')">📊 Map Results</button>
+    </div>
+    <div id="p2-league-view">
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr><th>#</th><th>ทีม</th><th>W</th><th>L</th><th>League Pts</th><th>Map Pts</th><th>Maps</th><th>Leg 1</th><th>Leg 2</th><th>สถานะ</th></tr>
+          </thead>
+          <tbody id="p2-league-body"><tr><td colspan="10" class="empty-state">กำลังโหลด...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+    <div id="p2-results-view" style="display:none">
+      <div class="tbl-wrap">
+        <table>
+          <thead><tr><th>แมตช์</th><th>รอบ</th><th>Map</th><th>ทีม A</th><th>ทีม B</th><th>Pts A</th><th>Pts B</th><th>ผู้ชนะ Map</th></tr></thead>
+          <tbody id="p2-results-body"><tr><td colspan="8" class="empty-state">ยังไม่มีผล</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── PHASE 3 ─── -->
+<div id="tab-phase3" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">🔴 Phase 3 — Grand Finals</div>
+      <div style="font-size:.78rem;color:var(--text3)">4 ทีม | Double Elimination | 8 Maps/แมตช์ | OFFLINE</div>
+    </div>
+    <div class="alert alert-error" style="margin-bottom:16px">
+      🎮 <strong>Double Elimination:</strong> แพ้ครั้งแรก → Lower Bracket | แพ้อีก = ตกรอบ
+    </div>
+    <div class="bracket-wrap">
+      <div class="bracket">
+        <div class="bracket-col">
+          <div class="bracket-col-title">🔵 UB Semifinals</div>
+          <div class="bracket-match ub-match">
+            <div class="bracket-team"><span class="bracket-team-name" id="b-ub-sf1-t1">—</span><span class="bracket-score" id="b-ub-sf1-s1">—</span></div>
+            <div class="bracket-team"><span class="bracket-team-name" id="b-ub-sf1-t2">—</span><span class="bracket-score" id="b-ub-sf1-s2">—</span></div>
+          </div>
+          <div class="bracket-match ub-match">
+            <div class="bracket-team"><span class="bracket-team-name" id="b-ub-sf2-t1">—</span><span class="bracket-score" id="b-ub-sf2-s1">—</span></div>
+            <div class="bracket-team"><span class="bracket-team-name" id="b-ub-sf2-t2">—</span><span class="bracket-score" id="b-ub-sf2-s2">—</span></div>
+          </div>
+        </div>
+        <div class="bracket-col">
+          <div class="bracket-col-title">🔵 UB Final + 🔴 LB</div>
+          <div class="bracket-match ub-match">
+            <div class="bracket-team"><span class="bracket-team-name" id="b-ub-f-t1">TBD</span><span class="bracket-score" id="b-ub-f-s1">—</span></div>
+            <div class="bracket-team"><span class="bracket-team-name" id="b-ub-f-t2">TBD</span><span class="bracket-score" id="b-ub-f-s2">—</span></div>
+          </div>
+          <div class="bracket-match lb-match" style="margin-top:20px">
+            <div class="bracket-team"><span class="bracket-team-name" id="b-lb-sf-t1">TBD</span><span class="bracket-score" id="b-lb-sf-s1">—</span></div>
+            <div class="bracket-team"><span class="bracket-team-name" id="b-lb-sf-t2">TBD</span><span class="bracket-score" id="b-lb-sf-s2">—</span></div>
+          </div>
+        </div>
+        <div class="bracket-col">
+          <div class="bracket-col-title">🏆 Grand Final</div>
+          <div class="bracket-match gf-match">
+            <div class="bracket-team"><span class="bracket-team-name" id="b-gf-t1">TBD (UB)</span><span class="bracket-score" id="b-gf-s1">—</span></div>
+            <div class="bracket-team"><span class="bracket-team-name" id="b-gf-t2">TBD (LB)</span><span class="bracket-score" id="b-gf-s2">—</span></div>
+          </div>
+          <div id="p3-champion-box" style="text-align:center;padding:20px;display:none">
+            <div style="font-size:3rem">🥇</div>
+            <div style="font-size:1.1rem;font-weight:900;color:var(--gold)" id="p3-champion-name">—</div>
+            <div style="font-size:.75rem;color:var(--text3);margin-top:4px">Tales Runner Pro League Champion</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-header" style="margin-top:20px"><div class="card-title">📊 P3 Final Results</div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>#</th><th>ทีม</th><th>Map Pts รวม</th><th>Maps</th><th>สถานะ</th></tr></thead>
+        <tbody id="p3-results-body"><tr><td colspan="5" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MVP ─── -->
+<div id="tab-mvp" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">⭐ MVP Individual Leaderboard</div>
+      <div style="font-size:.78rem;color:var(--text3)">คะแนนสะสมรายผู้เล่น ทุก Phase</div>
+    </div>
+
+    <div class="mvp-podium">
+      <div class="podium-item podium-2">
+        <div class="podium-icon">🥈</div>
+        <div class="podium-name" id="mvp-p2-name">—</div>
+        <div class="podium-team" id="mvp-p2-team">—</div>
+        <div class="podium-pts"  id="mvp-p2-pts">0</div>
+        <div class="podium-block"></div>
+      </div>
+      <div class="podium-item podium-1">
+        <div class="podium-icon">🥇</div>
+        <div class="podium-name" id="mvp-p1-name">—</div>
+        <div class="podium-team" id="mvp-p1-team">—</div>
+        <div class="podium-pts"  id="mvp-p1-pts">0</div>
+        <div class="podium-block"></div>
+      </div>
+      <div class="podium-item podium-3">
+        <div class="podium-icon">🥉</div>
+        <div class="podium-name" id="mvp-p3-name">—</div>
+        <div class="podium-team" id="mvp-p3-team">—</div>
+        <div class="podium-pts"  id="mvp-p3-pts">0</div>
+        <div class="podium-block"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap">
+      <input type="text" id="mvp-search" placeholder="🔍 ค้นหาผู้เล่น / ทีม..." style="flex:1;min-width:180px" oninput="filterMvp()">
+      <select id="mvp-phase-filter" onchange="filterMvp()">
+        <option value="">ทุก Phase</option>
+        <option value="1">Phase 1</option>
+        <option value="2">Phase 2</option>
+        <option value="3">Phase 3</option>
+      </select>
+    </div>
+
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr><th>#</th><th>ผู้เล่น</th><th>ทีม</th><th>P1 Pts</th><th>P2 Pts</th><th>P3 Pts</th><th>รวม</th><th>Maps</th><th>เฉลี่ย</th></tr>
+        </thead>
+        <tbody id="mvp-table-body"><tr><td colspan="9" class="empty-state">กำลังโหลด...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SCORE ENTRY ─── -->
+<div id="tab-entry" class="tab-content">
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">✏️ บันทึกคะแนน Manual</div>
+      <div style="font-size:.78rem;color:var(--text3)">ใช้เมื่อ Bot ไม่ทำงาน / ตรวจสอบข้อมูล</div>
+    </div>
+    <div class="alert alert-warn" style="margin-bottom:16px">
+      ⚠️ บันทึกลง localStorage เท่านั้น — ไม่ sync Sheets อัตโนมัติ ใช้ Export CSV เพื่อนำข้อมูลไปใส่ Sheets
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Phase</label>
+        <select id="entry-phase" onchange="onPhaseChange()">
+          <option value="1">Phase 1 (6 Maps/Match)</option>
+          <option value="2">Phase 2 (6 Maps/Match)</option>
+          <option value="3">Phase 3 (8 Maps/Match)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>ชื่อแมตช์</label>
+        <input type="text" id="entry-match" placeholder="เช่น P1-G01-M1 หรือ P2-L1-R1-M1">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>ทีม A</label>
+        <input type="text" id="entry-team-a" placeholder="ชื่อทีม A" oninput="syncTeamName('a')">
+      </div>
+      <div class="form-group">
+        <label>ทีม B</label>
+        <input type="text" id="entry-team-b" placeholder="ชื่อทีม B" oninput="syncTeamName('b')">
+      </div>
+    </div>
+
+    <div style="font-size:.8rem;color:var(--text3);margin-bottom:8px">เลือก Map:</div>
+    <div class="map-tabs" id="map-tabs"></div>
+
+    <div class="team-panels">
+      <div class="team-panel">
+        <div class="team-panel-header team-a-header">
+          🔵 <span id="panel-ta">ทีม A</span>
+          <span class="team-total" id="total-a">0 pts</span>
+        </div>
+        <div id="players-a"></div>
+      </div>
+      <div class="team-panel">
+        <div class="team-panel-header team-b-header">
+          🔴 <span id="panel-tb">ทีม B</span>
+          <span class="team-total" id="total-b">0 pts</span>
+        </div>
+        <div id="players-b"></div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+      <button class="btn btn-green"    onclick="saveMapEntry()">💾 บันทึก Map นี้</button>
+      <button class="btn btn-primary"  onclick="nextMap()">→ Map ถัดไป</button>
+      <button class="btn btn-ghost"    onclick="clearEntry()">🗑️ ล้าง</button>
+      <button class="btn btn-ghost"    onclick="exportCsv()">📤 Export CSV</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">📋 สรุปแมตช์นี้</div></div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Map</th><th>ทีม A</th><th>ทีม B</th><th>Pts A</th><th>Pts B</th><th>ผู้ชนะ Map</th></tr></thead>
+        <tbody id="entry-summary-body"><tr><td colspan="6" class="empty-state">ยังไม่ได้บันทึก Map ใดเลย</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ─── HISTORY ─── -->
+<div id="tab-history" class="tab-content">
+  <div class="card">
+    <div class="card-header"><div class="card-title">📜 Match History</div></div>
+    <div class="history-filter">
+      <input type="text" id="history-search" placeholder="🔍 ค้นหาแมตช์ / ทีม..." oninput="filterHistory()">
+      <select id="history-phase" onchange="filterHistory()">
+        <option value="">ทุก Phase</option>
+        <option value="P1">Phase 1</option>
+        <option value="P2">Phase 2</option>
+        <option value="P3">Phase 3</option>
+      </select>
+      <button class="btn btn-ghost btn-sm" onclick="clearHistory()">🗑️ ล้าง</button>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>แมตช์</th><th>Phase</th><th>Map</th><th>ทีม A</th><th>ทีม B</th><th>Pts A</th><th>Pts B</th><th>ผู้ชนะ</th><th>เวลา</th></tr></thead>
+        <tbody id="history-body"><tr><td colspan="9" class="empty-state">ยังไม่มีประวัติ</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ─── SETTINGS ─── -->
+<div id="tab-settings" class="tab-content">
+  <div class="grid-2">
+    <div class="card">
+      <div class="card-header"><div class="card-title">🔗 Google Sheets</div></div>
+      <div class="setting-row">
+        <div>
+          <label>Spreadsheet ID</label>
+          <div class="setting-desc">จาก URL: docs.google.com/spreadsheets/d/<strong>ID</strong>/edit</div>
+        </div>
+        <input type="text" id="cfg-sheet-id" style="width:230px" placeholder="Spreadsheet ID">
+      </div>
+      <div class="setting-row">
+        <div>
+          <label>Auto Refresh</label>
+          <div class="setting-desc">ดึงข้อมูลจาก Sheets ทุก N วินาที</div>
+        </div>
+        <select id="cfg-refresh">
+          <option value="30">30 วินาที</option>
+          <option value="60">1 นาที</option>
+          <option value="120">2 นาที</option>
+          <option value="0">ปิด</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <div>
+          <label>Phase ที่แสดง Leaderboard</label>
+          <div class="setting-desc">เปลี่ยนเพื่อแสดงข้อมูล Phase ที่กำลังแข่ง</div>
+        </div>
+        <select id="cfg-phase">
+          <option value="1">Phase 1 — Qualifier</option>
+          <option value="2">Phase 2 — Pro League</option>
+          <option value="3">Phase 3 — Grand Finals</option>
+        </select>
+      </div>
+      <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn btn-primary" onclick="saveSettings()">💾 บันทึก</button>
+        <button class="btn btn-green"   onclick="forceRefresh()">🔄 Test Connection</button>
+      </div>
+      <div id="settings-status" style="margin-top:10px;font-size:.82rem;color:var(--text3)"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">📋 วิธีตั้งค่า Sheets ให้อ่านได้</div></div>
+      <div style="font-size:.82rem;color:var(--text2);line-height:2">
+        <p>1. เปิด Google Sheets ของทัวร์นาเมนต์</p>
+        <p>2. <strong>File → Share → Publish to web</strong></p>
+        <p>3. เลือก <strong>Entire Document → CSV → Publish</strong></p>
+        <p>4. Copy <strong>Spreadsheet ID</strong> จาก URL ใส่ช่องซ้าย</p>
+        <p>5. กด <strong>บันทึก → Test Connection</strong></p>
+        <div class="alert alert-info" style="margin-top:12px">
+          💡 Sheet ต้องชื่อตรงกัน: <code>P1_Standings</code>, <code>P2_League_Standings</code>, <code>P3_Final_Results</code>, <code>MVP_Leaderboard</code>, <code>P2_Raw_Scores</code>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🎮 ข้อมูลทัวร์นาเมนต์</div></div>
+      <div class="setting-row"><div><label>Phase 1</label><div class="setting-desc">GSL Qualifier — 64 ทีม, 16 Groups</div></div><span style="font-size:.8rem;color:var(--text3)">5 Match/Group × 6 Maps</span></div>
+      <div class="setting-row"><div><label>Phase 2</label><div class="setting-desc">Pro League — 8 ทีม, Double RR</div></div><span style="font-size:.8rem;color:var(--text3)">14 รอบ × 6 Maps</span></div>
+      <div class="setting-row"><div><label>Phase 3</label><div class="setting-desc">Grand Finals — 4 ทีม, Double Elim (OFFLINE)</div></div><span style="font-size:.8rem;color:var(--text3)">8 Maps/Match</span></div>
+      <div class="setting-row"><div><label>ระบบคะแนน</label></div><span style="font-size:.8rem;color:var(--text2)">#1=10 #2=8 #3=6 #4=4 #5=3 #6=2 #7=1 #8=0</span></div>
+      <div class="setting-row"><div><label>ขนาดทีม</label></div><span style="font-size:.8rem;color:var(--text2)">4 Main + 1 Sub = 5 คน</span></div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><div class="card-title">🤖 Discord Bot Commands</div></div>
+      <div style="font-size:.82rem;color:var(--text2);line-height:2.2">
+        <p><code style="background:var(--bg3);padding:2px 6px;border-radius:4px">!phase 2</code> — เปลี่ยนเป็น Phase 2</p>
+        <p><code style="background:var(--bg3);padding:2px 6px;border-radius:4px">!players reload</code> — โหลด Players DB ใหม่</p>
+        <p><code style="background:var(--bg3);padding:2px 6px;border-radius:4px">!leaderboard</code> — ดู Leaderboard</p>
+        <p><code style="background:var(--bg3);padding:2px 6px;border-radius:4px">!status</code> — ตรวจสอบสถานะ Bot</p>
+        <p><code style="background:var(--bg3);padding:2px 6px;border-radius:4px">!match_help</code> — รูปแบบชื่อแมตช์</p>
+        <p><code style="background:var(--bg3);padding:2px 6px;border-radius:4px">!players list</code> — แสดงผู้เล่นใน DB</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<div id="toast-area"></div>
+
+<script>
+// ════════════════════════════════════════════════
+//  CONSTANTS
+// ════════════════════════════════════════════════
+const RANK_PTS      = {1:10,2:8,3:6,4:4,5:3,6:2,7:1,8:0};
+const MAPS_PER_PHASE = {1:6, 2:6, 3:8};
+
+// ════════════════════════════════════════════════
+//  STATE
+// ════════════════════════════════════════════════
+let cfg = {
+  sheetId: '15caOLpb0uVl5oBEEy3Yt-dqOCWKw47GSo5kKXDEnrCM',
+  refresh: 30,
+  phase: 1,
+};
+let state = {
+  p1: [], p2: [], p3: [], mvp: [], p2raw: [], history: [],
+};
+
+// Entry state
+let entryMaps  = {};
+let currentMap = 1;
+
+// ════════════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════════════
+window.addEventListener('DOMContentLoaded', () => {
+  loadConfig();
+  initNavTabs();
+  initMapTabs();
+  renderPlayerRows();
+  loadLocalHistory();
+  renderHistoryTable();
+  forceRefresh();
+  startAutoRefresh();
+});
+
+// ════════════════════════════════════════════════
+//  CONFIG
+// ════════════════════════════════════════════════
+function loadConfig() {
+  const s = JSON.parse(localStorage.getItem('tr_cfg') || '{}');
+  Object.assign(cfg, s);
+  document.getElementById('cfg-sheet-id').value = cfg.sheetId;
+  document.getElementById('cfg-refresh').value  = String(cfg.refresh);
+  document.getElementById('cfg-phase').value    = String(cfg.phase);
+  document.getElementById('stat-phase-num').textContent = cfg.phase;
+}
+function saveSettings() {
+  cfg.sheetId = document.getElementById('cfg-sheet-id').value.trim();
+  cfg.refresh = parseInt(document.getElementById('cfg-refresh').value) || 30;
+  cfg.phase   = parseInt(document.getElementById('cfg-phase').value) || 1;
+  localStorage.setItem('tr_cfg', JSON.stringify(cfg));
+  document.getElementById('stat-phase-num').textContent = cfg.phase;
+  document.getElementById('settings-status').textContent = '⏳ บันทึกแล้ว — กำลังทดสอบ...';
+  startAutoRefresh();
+  forceRefresh();
+}
+
+// ════════════════════════════════════════════════
+//  NAV TABS
+// ════════════════════════════════════════════════
+function initNavTabs() {
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    });
+  });
+}
+
+// ════════════════════════════════════════════════
+//  GOOGLE SHEETS — FETCH CSV
+// ════════════════════════════════════════════════
+function sheetUrl(name) {
+  return `https://docs.google.com/spreadsheets/d/${cfg.sheetId}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(name)}`;
+}
+async function fetchCsv(name) {
+  const r = await fetch(sheetUrl(name), {cache:'no-store'});
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  return parseCsv(await r.text());
+}
+function parseCsv(text) {
+  const lines = text.trim().split('\n');
+  if (!lines.length) return [];
+  const hdrs = parseLine(lines[0]).map(h => clean(h));
+  return lines.slice(1).filter(l=>l.trim()).map(l => {
+    const v = parseLine(l);
+    const obj = {};
+    hdrs.forEach((h,i) => obj[h] = clean(v[i]||''));
+    return obj;
+  });
+}
+function parseLine(line) {
+  const res=[]; let cur=''; let inQ=false;
+  for (const c of line) {
+    if (c==='"') inQ=!inQ;
+    else if (c===',' && !inQ) { res.push(cur); cur=''; }
+    else cur+=c;
+  }
+  res.push(cur);
+  return res;
+}
+function clean(s) { return (s||'').replace(/^"|"$/g,'').trim(); }
+
+// ════════════════════════════════════════════════
+//  AUTO REFRESH
+// ════════════════════════════════════════════════
+let refreshTimer = null;
+function startAutoRefresh() {
+  if (refreshTimer) clearInterval(refreshTimer);
+  if (cfg.refresh > 0) refreshTimer = setInterval(forceRefresh, cfg.refresh * 1000);
+}
+async function forceRefresh() {
+  setDot('loading', 'กำลังโหลด...');
+  if (!cfg.sheetId) { setDot('error', 'ยังไม่ได้ตั้งค่า Sheet ID'); return; }
+  try {
+    const [p1, p2, p3, mvp, p2raw] = await Promise.allSettled([
+      fetchCsv('P1_Standings'),
+      fetchCsv('P2_League_Standings'),
+      fetchCsv('P3_Final_Results'),
+      fetchCsv('MVP_Leaderboard'),
+      fetchCsv('P2_Raw_Scores'),
+    ]);
+    if (p1.status    === 'fulfilled') state.p1    = p1.value;
+    if (p2.status    === 'fulfilled') state.p2    = p2.value;
+    if (p3.status    === 'fulfilled') state.p3    = p3.value;
+    if (mvp.status   === 'fulfilled') state.mvp   = mvp.value;
+    if (p2raw.status === 'fulfilled') state.p2raw = p2raw.value;
+
+    const t = new Date().toLocaleTimeString('th-TH');
+    setDot('ok', `อัปเดต ${t}`);
+    document.getElementById('stat-refresh').textContent = t;
+    document.getElementById('settings-status').textContent = `✅ เชื่อมต่อสำเร็จ — ${t}`;
+    renderAll();
+  } catch(e) {
+    setDot('error', 'โหลดไม่ได้ — ตรวจ Sheet ID');
+    document.getElementById('settings-status').textContent = '❌ ' + e.message;
+  }
+}
+function setDot(st, txt) {
+  document.getElementById('refresh-dot').className =
+    'refresh-dot' + (st==='error' ? ' error' : st==='loading' ? ' loading' : '');
+  document.getElementById('refresh-text').textContent = txt;
+}
+
+// ════════════════════════════════════════════════
+//  RENDER ALL
+// ════════════════════════════════════════════════
+function renderAll() { renderOverview(); renderP1(); renderP2(); renderP3(); renderMvp(); }
+
+// ── OVERVIEW ──────────────────────────────────
+function renderOverview() {
+  const lb = cfg.phase===1 ? state.p1 : cfg.phase===2 ? state.p2 : state.p3;
+  document.getElementById('overview-lb-phase').textContent = 'P' + cfg.phase;
+
+  // Top team
+  if (lb && lb.length) {
+    const top = lb[0];
+    document.getElementById('stat-top-team').textContent = top['Team Name']||top['Team']||'—';
+    const uTeams = new Set(lb.map(r=>r['Team Name']||r['Team']).filter(Boolean));
+    document.getElementById('stat-teams').textContent = uTeams.size||'—';
+    const totalMaps = lb.reduce((s,r)=>s+parseInt(r['Maps Played']||r['Maps']||0),0);
+    document.getElementById('stat-maps').textContent = totalMaps||'—';
+  }
+  if (state.mvp && state.mvp.length) {
+    document.getElementById('stat-mvp-name').textContent =
+      state.mvp[0]?.['Player Name'] || state.mvp[0]?.['Player'] || '—';
+  }
+
+  // LB Table
+  const lbBody = document.getElementById('overview-lb-body');
+  if (!lb || !lb.length) {
+    lbBody.innerHTML = '<tr><td colspan="4" class="empty-state">ยังไม่มีข้อมูล — ตรวจสอบ Sheet และ Publish</td></tr>';
+  } else {
+    lbBody.innerHTML = lb.slice(0,10).map((r,i) => {
+      const rk = i+1;
+      const n  = r['Team Name']||r['Team']||'—';
+      const s  = r['Total Score']||r['Total Pts']||r['Total']||'0';
+      const m  = r['Maps Played']||r['Maps']||'—';
+      return `<tr>
+        <td><span class="rank-badge rank-${rk<=3?rk:'n'}">${rk}</span></td>
+        <td class="team-name">${n}</td>
+        <td class="score-val">${s}</td>
+        <td style="color:var(--text3)">${m}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // MVP top 5
+  const mvpBody = document.getElementById('overview-mvp-body');
+  if (!state.mvp || !state.mvp.length) {
+    mvpBody.innerHTML = '<tr><td colspan="5" class="empty-state">ยังไม่มีข้อมูล MVP</td></tr>';
+  } else {
+    mvpBody.innerHTML = state.mvp.slice(0,5).map((r,i) => {
+      const rk=i+1;
+      return `<tr>
+        <td><span class="rank-badge rank-${rk<=3?rk:'n'}">${rk}</span></td>
+        <td style="font-weight:700">${r['Player Name']||r['Player']||'—'}</td>
+        <td style="color:var(--text3)">${r['Team']||'—'}</td>
+        <td class="score-val">${r['Total Points']||r['Total']||'0'}</td>
+        <td style="color:var(--text3)">${r['Maps Played']||'—'}</td>
+      </tr>`;
+    }).join('');
+  }
+}
+
+// ── PHASE 1 ───────────────────────────────────
+function renderP1() {
+  const data = state.p1;
+  const tbody = document.getElementById('p1-standings-body');
+  if (!data || !data.length) {
+    tbody.innerHTML = '<tr><td colspan="12" class="empty-state">ยังไม่มีข้อมูล P1</td></tr>';
+    renderP1Groups([]);
+    return;
+  }
+  tbody.innerHTML = data.map((r,i) => {
+    const rk  = i+1;
+    const n   = r['Team Name']||r['Team']||'—';
+    const grp = r['Group']||'—';
+    const ms  = [1,2,3,4,5,6].map(m=>`<td style="color:var(--text3)">${r['Map '+m]||r['M'+m]||'—'}</td>`).join('');
+    const tot = r['Total Score']||r['Total']||'0';
+    const mp  = r['Maps Played']||'—';
+    const st  = r['Status']||r['สถานะ']||'';
+    const sb  = st.toLowerCase().includes('advance')||st.includes('ผ่าน')
+      ? '<span class="win-badge">ผ่านรอบ</span>'
+      : st.toLowerCase().includes('elim')||st.includes('ตก')
+      ? '<span class="loss-badge">ตกรอบ</span>' : st;
+    return `<tr><td><span class="rank-badge rank-${rk<=3?rk:'n'}">${rk}</span></td>
+      <td class="team-name">${n}</td><td style="color:var(--text3)">${grp}</td>
+      ${ms}<td class="score-val">${tot}</td>
+      <td style="color:var(--text3)">${mp}</td><td>${sb}</td></tr>`;
+  }).join('');
+  renderP1Groups(data);
+}
+
+function renderP1Groups(data) {
+  const grid = document.getElementById('p1-group-grid');
+  if (!data.length) {
+    grid.innerHTML = '<div class="empty-state"><div class="empty-icon">📦</div><div>ยังไม่มีข้อมูล Groups</div></div>';
+    return;
+  }
+  const grps = {};
+  data.forEach(r => {
+    const g = r['Group']||'?';
+    if (!grps[g]) grps[g]=[];
+    grps[g].push(r);
+  });
+  grid.innerHTML = Object.keys(grps).sort().map(g => {
+    const teams = grps[g];
+    const rows = teams.map((t,i) => {
+      const st  = t['Status']||'';
+      const adv = st.toLowerCase().includes('advance')||st.includes('ผ่าน');
+      const out = st.toLowerCase().includes('elim')||st.includes('ตก');
+      return `<div class="group-row ${adv?'advance':out?'eliminate':''}">
+        <span style="color:var(--text3);font-size:.75rem;min-width:16px">${i+1}</span>
+        <span style="font-weight:700;font-size:.82rem;flex:1">${t['Team Name']||t['Team']||'—'}</span>
+        <span class="score-val" style="font-size:.82rem">${t['Total Score']||t['Total']||'0'}</span>
+        ${adv?'<span class="gsl-badge badge-pass">✓</span>':out?'<span class="gsl-badge badge-out">✗</span>':''}
+      </div>`;
+    }).join('');
+    return `<div class="group-card">
+      <div class="group-card-header">Group ${g} <span style="font-size:.72rem;opacity:.7">${teams.length}T</span></div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
+function setP1View(v) {
+  document.getElementById('p1-groups-view').style.display    = v==='groups'    ? '' : 'none';
+  document.getElementById('p1-standings-view').style.display = v==='standings' ? '' : 'none';
+}
+
+// ── PHASE 2 ───────────────────────────────────
+function renderP2() {
+  const data = state.p2;
+  const tbody = document.getElementById('p2-league-body');
+  if (!data || !data.length) {
+    tbody.innerHTML = '<tr><td colspan="10" class="empty-state">ยังไม่มีข้อมูล P2</td></tr>';
+  } else {
+    tbody.innerHTML = data.map((r,i) => {
+      const rk=i+1;
+      const n  = r['Team Name']||r['Team']||'—';
+      const w  = r['Wins']||r['W']||'0';
+      const l  = r['Losses']||r['L']||'0';
+      const lp = r['League Points']||r['League Pts']||'0';
+      const mp = r['Map Points']||r['Map Pts']||r['Total Score']||'0';
+      const maps= r['Maps Played']||r['Maps']||'—';
+      const l1 = r['Leg 1 Score']||r['Leg1']||'—';
+      const l2 = r['Leg 2 Score']||r['Leg2']||'—';
+      const st = r['Status']||'';
+      const sb = st.toLowerCase().includes('advance')||st.includes('ผ่าน')
+        ? '<span class="win-badge">→ Finals</span>' : st;
+      return `<tr>
+        <td><span class="rank-badge rank-${rk<=4?rk:'n'}">${rk}</span></td>
+        <td class="team-name">${n}</td>
+        <td><span class="win-badge">${w}W</span></td>
+        <td><span class="loss-badge">${l}L</span></td>
+        <td class="score-val">${lp}</td><td>${mp}</td>
+        <td style="color:var(--text3)">${maps}</td>
+        <td style="color:var(--text3)">${l1}</td>
+        <td style="color:var(--text3)">${l2}</td>
+        <td>${sb}</td>
+      </tr>`;
+    }).join('');
+  }
+  renderP2Results();
+}
+function renderP2Results() {
+  const tbody = document.getElementById('p2-results-body');
+  const data  = state.p2raw;
+  if (!data||!data.length) { tbody.innerHTML='<tr><td colspan="8" class="empty-state">ยังไม่มีผล</td></tr>'; return; }
+  tbody.innerHTML = data.slice().reverse().slice(0,40).map(r => {
+    const pA=parseInt(r['Team A Total']||r['Pts A']||0);
+    const pB=parseInt(r['Team B Total']||r['Pts B']||0);
+    const w = pA>pB?(r['Team A']||'A'):pB>pA?(r['Team B']||'B'):'Draw';
+    return `<tr>
+      <td style="font-size:.75rem;color:var(--text3)">${r['Match Name']||'—'}</td>
+      <td style="color:var(--text3)">${r['Round']||'—'}</td>
+      <td>${r['Map Number']||r['Map Num']||'—'}</td>
+      <td>${r['Team A']||'—'}</td><td>${r['Team B']||'—'}</td>
+      <td class="score-val">${pA}</td><td class="score-val">${pB}</td>
+      <td style="font-weight:700;color:var(--green)">${w}</td>
+    </tr>`;
+  }).join('');
+}
+function setP2View(v) {
+  document.getElementById('p2-league-view').style.display  = v==='league'  ? '' : 'none';
+  document.getElementById('p2-results-view').style.display = v==='results' ? '' : 'none';
+}
+
+// ── PHASE 3 ───────────────────────────────────
+function renderP3() {
+  const data = state.p3;
+  const tbody = document.getElementById('p3-results-body');
+  if (!data||!data.length) { tbody.innerHTML='<tr><td colspan="5" class="empty-state">ยังไม่มีข้อมูล P3</td></tr>'; return; }
+  tbody.innerHTML = data.map((r,i) => {
+    const rk=i+1;
+    const n  = r['Team Name']||r['Team']||'—';
+    const tot= r['Total Score']||r['Total']||'0';
+    const maps=r['Maps Played']||'—';
+    const st = r['Status']||'';
+    let sb='';
+    if (st.toLowerCase().includes('champion')) sb='<span style="color:var(--gold);font-weight:900">🏆 Champion</span>';
+    else if (st.toLowerCase().includes('ub')||st.includes('Upper')) sb='<span class="tag tag-ub">UB</span>';
+    else if (st.toLowerCase().includes('lb')||st.includes('Lower')) sb='<span class="tag tag-lb">LB</span>';
+    else if (st.toLowerCase().includes('elim')) sb='<span class="tag tag-elim">Eliminated</span>';
+    return `<tr>
+      <td><span class="rank-badge rank-${rk<=3?rk:'n'}">${rk}</span></td>
+      <td class="team-name">${n}</td>
+      <td class="score-val">${tot}</td>
+      <td style="color:var(--text3)">${maps}</td>
+      <td>${sb||st}</td>
+    </tr>`;
+  }).join('');
+  // Champion box
+  const champ = data.find(r=>(r['Status']||'').toLowerCase().includes('champion'));
+  if (champ) {
+    document.getElementById('p3-champion-box').style.display = '';
+    document.getElementById('p3-champion-name').textContent = champ['Team Name']||champ['Team']||'—';
+  }
+}
+
+// ── MVP ───────────────────────────────────────
+let mvpAll = [];
+function renderMvp() {
+  mvpAll = state.mvp||[];
+  updatePodium(mvpAll);
+  renderMvpTable(mvpAll);
+}
+function updatePodium(data) {
+  const t3 = data.slice(0,3);
+  const ids = [['mvp-p1-name','mvp-p1-team','mvp-p1-pts'],['mvp-p2-name','mvp-p2-team','mvp-p2-pts'],['mvp-p3-name','mvp-p3-team','mvp-p3-pts']];
+  [0,1,2].forEach(i => {
+    const r = t3[i]||{};
+    document.getElementById(ids[i][0]).textContent = r['Player Name']||r['Player']||'—';
+    document.getElementById(ids[i][1]).textContent = r['Team']||'—';
+    document.getElementById(ids[i][2]).textContent = r['Total Points']||r['Total']||'—';
+  });
+}
+function renderMvpTable(data) {
+  const tbody = document.getElementById('mvp-table-body');
+  if (!data||!data.length) { tbody.innerHTML='<tr><td colspan="9" class="empty-state">ยังไม่มีข้อมูล MVP</td></tr>'; return; }
+  tbody.innerHTML = data.map((r,i) => {
+    const rk  = i+1;
+    const n   = r['Player Name']||r['Player']||'—';
+    const t   = r['Team']||'—';
+    const p1  = r['P1 Points']||r['Phase1 Pts']||'—';
+    const p2  = r['P2 Points']||r['Phase2 Pts']||'—';
+    const p3  = r['P3 Points']||r['Phase3 Pts']||'—';
+    const tot = r['Total Points']||r['Total']||'0';
+    const maps= r['Maps Played']||r['Maps']||'—';
+    const avg = (maps!=='—'&&+maps>0) ? (+tot/+maps).toFixed(1) : '—';
+    return `<tr>
+      <td><span class="rank-badge rank-${rk<=3?rk:'n'}">${rk}</span></td>
+      <td style="font-weight:700">${n}</td>
+      <td style="color:var(--text3)">${t}</td>
+      <td style="color:var(--text3)">${p1}</td>
+      <td style="color:var(--text3)">${p2}</td>
+      <td style="color:var(--text3)">${p3}</td>
+      <td class="score-val">${tot}</td>
+      <td style="color:var(--text3)">${maps}</td>
+      <td style="color:var(--primary2)">${avg}</td>
+    </tr>`;
+  }).join('');
+}
+function filterMvp() {
+  const q  = document.getElementById('mvp-search').value.toLowerCase();
+  const ph = document.getElementById('mvp-phase-filter').value;
+  let f = mvpAll;
+  if (q) f = f.filter(r =>
+    (r['Player Name']||r['Player']||'').toLowerCase().includes(q) ||
+    (r['Team']||'').toLowerCase().includes(q)
+  );
+  // Phase filter: show rows with pts in that phase only
+  renderMvpTable(f);
+}
+
+// ════════════════════════════════════════════════
+//  SCORE ENTRY (MANUAL)
+// ════════════════════════════════════════════════
+function onPhaseChange() {
+  currentMap = 1;
+  entryMaps  = {};
+  initMapTabs();
+  renderPlayerRows();
+  renderEntrySummary();
+}
+
+function initMapTabs() {
+  const ph  = parseInt(document.getElementById('entry-phase').value)||1;
+  const mpc = MAPS_PER_PHASE[ph];
+  const c   = document.getElementById('map-tabs');
+  c.innerHTML = '';
+  for (let m=1; m<=mpc; m++) {
+    const btn = document.createElement('button');
+    btn.className = 'map-tab-btn' + (m===currentMap?' active':'') + (entryMaps[m]?' done':'');
+    btn.textContent = 'Map ' + m;
+    btn.dataset.map = m;
+    btn.onclick = () => switchMap(m);
+    c.appendChild(btn);
+  }
+}
+
+function switchMap(m) {
+  currentMap = m;
+  document.querySelectorAll('.map-tab-btn').forEach(b => {
+    b.classList.toggle('active', +b.dataset.map === m);
+  });
+  loadMapEntry(m);
+}
+
+function renderPlayerRows() {
+  const ta = document.getElementById('entry-team-a').value||'ทีม A';
+  const tb = document.getElementById('entry-team-b').value||'ทีม B';
+  const make = (cid, prefix, tname) => {
+    const c = document.getElementById(cid);
+    c.innerHTML = '';
+    for (let p=1;p<=4;p++) {
+      const row = document.createElement('div');
+      row.className = 'player-row';
+      row.innerHTML = `
+        <div>
+          <label>${tname} ผู้เล่น ${p}</label>
+          <input type="text" id="${prefix}-nm-${p}" placeholder="ชื่อผู้เล่น" style="width:100%;margin-top:4px">
+        </div>
+        <select class="rank-select" id="${prefix}-rk-${p}" onchange="calcTotals()">
+          <option value="">—</option>
+          ${[1,2,3,4,5,6,7,8].map(r=>`<option value="${r}">#${r}(${RANK_PTS[r]})</option>`).join('')}
+        </select>`;
+      c.appendChild(row);
+    }
+    const sub = document.createElement('div');
+    sub.className = 'player-row sub-row';
+    sub.innerHTML = `<div><label>ตัวสำรอง (Sub — ไม่คิดคะแนน)</label>
+      <input type="text" id="${prefix}-sub" placeholder="ชื่อ Sub" style="width:100%;margin-top:4px"></div>
+      <span style="font-size:.75rem;color:var(--text3)">ไม่แข่ง</span>`;
+    c.appendChild(sub);
+  };
+  make('players-a','pa',ta);
+  make('players-b','pb',tb);
+  calcTotals();
+}
+
+function syncTeamName(side) {
+  const v = document.getElementById(`entry-team-${side}`).value || (side==='a'?'ทีม A':'ทีม B');
+  document.getElementById(side==='a'?'panel-ta':'panel-tb').textContent = v;
+}
+
+function calcTotals() {
+  let a=0,b=0;
+  for(let p=1;p<=4;p++){
+    const ra=document.getElementById(`pa-rk-${p}`)?.value;
+    const rb=document.getElementById(`pb-rk-${p}`)?.value;
+    if(ra) a+=RANK_PTS[+ra]||0;
+    if(rb) b+=RANK_PTS[+rb]||0;
+  }
+  document.getElementById('total-a').textContent = a+' pts';
+  document.getElementById('total-b').textContent = b+' pts';
+}
+
+function getMapData() {
+  const ta=document.getElementById('entry-team-a').value||'ทีม A';
+  const tb=document.getElementById('entry-team-b').value||'ทีม B';
+  let pA=0,pB=0; const plA=[],plB=[];
+  for(let p=1;p<=4;p++){
+    const rA=+document.getElementById(`pa-rk-${p}`)?.value||0;
+    const rB=+document.getElementById(`pb-rk-${p}`)?.value||0;
+    const nA=document.getElementById(`pa-nm-${p}`)?.value||`A${p}`;
+    const nB=document.getElementById(`pb-nm-${p}`)?.value||`B${p}`;
+    if(rA){pA+=RANK_PTS[rA]||0; plA.push({name:nA,rank:rA,pts:RANK_PTS[rA]||0});}
+    if(rB){pB+=RANK_PTS[rB]||0; plB.push({name:nB,rank:rB,pts:RANK_PTS[rB]||0});}
+  }
+  return {teamA:ta,teamB:tb,ptsA:pA,ptsB:pB,playersA:plA,playersB:plB};
+}
+
+function saveMapEntry() {
+  const match = document.getElementById('entry-match').value.trim();
+  if (!match) { toast('กรอกชื่อแมตช์ก่อน','error'); return; }
+  const d = getMapData();
+  if (!d.playersA.length && !d.playersB.length) { toast('กรอกอันดับผู้เล่นก่อน','error'); return; }
+  entryMaps[currentMap] = d;
+
+  const rec = {
+    match, phase: document.getElementById('entry-phase').value,
+    map: currentMap, teamA: d.teamA, teamB: d.teamB,
+    ptsA: d.ptsA, ptsB: d.ptsB,
+    winner: d.ptsA>d.ptsB?d.teamA:d.ptsB>d.ptsA?d.teamB:'Draw',
+    time: new Date().toISOString(),
+  };
+  const hist = JSON.parse(localStorage.getItem('tr_history')||'[]');
+  hist.push(rec);
+  localStorage.setItem('tr_history', JSON.stringify(hist));
+  state.history = hist;
+
+  toast(`✅ บันทึก Map ${currentMap} แล้ว`,'success');
+  initMapTabs();
+  renderEntrySummary();
+  renderHistoryTable();
+}
+
+function loadMapEntry(m) {
+  const d = entryMaps[m];
+  if (!d) { calcTotals(); return; }
+  for (let p=1;p<=4;p++){
+    const e1=document.getElementById(`pa-rk-${p}`);
+    const e2=document.getElementById(`pb-rk-${p}`);
+    if(e1&&d.playersA[p-1]) e1.value=d.playersA[p-1].rank;
+    if(e2&&d.playersB[p-1]) e2.value=d.playersB[p-1].rank;
+  }
+  calcTotals();
+}
+
+function renderEntrySummary() {
+  const tbody = document.getElementById('entry-summary-body');
+  const keys  = Object.keys(entryMaps).map(Number).sort((a,b)=>a-b);
+  if (!keys.length) { tbody.innerHTML='<tr><td colspan="6" class="empty-state">ยังไม่ได้บันทึก Map ใดเลย</td></tr>'; return; }
+  tbody.innerHTML = keys.map(m => {
+    const d=entryMaps[m];
+    const w=d.ptsA>d.ptsB?d.teamA:d.ptsB>d.ptsA?d.teamB:'Draw';
+    return `<tr>
+      <td>Map ${m}</td>
+      <td>${d.teamA}</td><td>${d.teamB}</td>
+      <td class="score-val">${d.ptsA}</td>
+      <td class="score-val">${d.ptsB}</td>
+      <td style="font-weight:700;color:var(--green)">${w}</td>
+    </tr>`;
+  }).join('');
+}
+
+function nextMap() {
+  const ph  = parseInt(document.getElementById('entry-phase').value)||1;
+  const mpc = MAPS_PER_PHASE[ph];
+  if (currentMap<mpc) switchMap(currentMap+1);
+  else toast('นี่คือ Map สุดท้ายแล้ว','info');
+}
+
+function clearEntry() {
+  if (!confirm('ล้างข้อมูล Entry นี้ทั้งหมด?')) return;
+  entryMaps={}; currentMap=1;
+  initMapTabs(); renderPlayerRows(); renderEntrySummary();
+  toast('ล้างข้อมูลแล้ว','info');
+}
+
+function exportCsv() {
+  const keys = Object.keys(entryMaps).map(Number).sort((a,b)=>a-b);
+  if (!keys.length) { toast('ยังไม่มีข้อมูลให้ Export','error'); return; }
+  const match = document.getElementById('entry-match').value||'match';
+  const rows  = [['Match','Phase','Map','Team A','Team B','Pts A','Pts B','Winner','Timestamp']];
+  keys.forEach(m => {
+    const d=entryMaps[m];
+    const w=d.ptsA>d.ptsB?d.teamA:d.ptsB>d.ptsA?d.teamB:'Draw';
+    rows.push([match,document.getElementById('entry-phase').value,m,d.teamA,d.teamB,d.ptsA,d.ptsB,w,new Date().toISOString()]);
+  });
+  const csv = rows.map(r=>r.join(',')).join('\n');
+  const a   = document.createElement('a');
+  a.href    = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download= match + '_scores.csv';
+  a.click();
+  toast('Export CSV สำเร็จ','success');
+}
+
+// ════════════════════════════════════════════════
+//  HISTORY
+// ════════════════════════════════════════════════
+function loadLocalHistory() {
+  state.history = JSON.parse(localStorage.getItem('tr_history')||'[]');
+}
+function renderHistoryTable() {
+  const tbody = document.getElementById('history-body');
+  const q     = (document.getElementById('history-search')?.value||'').toLowerCase();
+  const ph    = document.getElementById('history-phase')?.value||'';
+  let data    = (state.history||[]).slice().reverse();
+  if (q)  data = data.filter(r=>JSON.stringify(r).toLowerCase().includes(q));
+  if (ph) data = data.filter(r=>(r.match||'').startsWith(ph));
+  if (!data.length) { tbody.innerHTML='<tr><td colspan="9" class="empty-state">ยังไม่มีประวัติ</td></tr>'; return; }
+  tbody.innerHTML = data.map(r=>`<tr>
+    <td style="font-size:.78rem;color:var(--text3)">${r.match||'—'}</td>
+    <td><span class="match-phase-tag mpt-${r.phase||1}">P${r.phase||'?'}</span></td>
+    <td>Map ${r.map}</td>
+    <td>${r.teamA}</td><td>${r.teamB}</td>
+    <td class="score-val">${r.ptsA}</td>
+    <td class="score-val">${r.ptsB}</td>
+    <td style="font-weight:700;color:var(--green)">${r.winner}</td>
+    <td style="font-size:.75rem;color:var(--text3)">${new Date(r.time).toLocaleString('th-TH')}</td>
+  </tr>`).join('');
+}
+function filterHistory() { renderHistoryTable(); }
+function clearHistory() {
+  if (!confirm('ลบประวัติทั้งหมด?')) return;
+  localStorage.removeItem('tr_history');
+  state.history=[];
+  renderHistoryTable();
+  toast('ลบประวัติแล้ว','info');
+}
+
+// ════════════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════════════
+function toast(msg,type='info') {
+  const a  = document.getElementById('toast-area');
+  const el = document.createElement('div');
+  el.className = `toast toast-${type}`;
+  el.textContent = msg;
+  a.appendChild(el);
+  setTimeout(()=>el.remove(), 3500);
+}
+</script>
+</body>
+</html>
